@@ -1,0 +1,14 @@
+# Bronze tables, written by the ingest step after contract validation.
+version: 2
+sources:
+- name: bronze
+  schema: bronze
+  tables:
+  - name: crop_condition
+    meta: {contract: crop_condition}
+  - name: price_bars
+    meta: {contract: price_bar}
+  - name: weather_observations
+    meta: {contract: weather_observation}
+  - name: quarantine
+    description: Records that failed their contract at ingestion, with the raw payload.

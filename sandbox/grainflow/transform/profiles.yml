@@ -1,0 +1,12 @@
+grainflow:
+  target: sandbox
+  outputs:
+    # The sandbox lake: bronze tables written by the ingest step, silver and
+    # gold built here. Same models as the Trino target in Grainflow.
+    sandbox:
+      type: duckdb
+      path: "{{ env_var('GRAINFLOW_LAKE_DB') }}"
+      schema: silver
+      threads: 1
+      settings:
+        TimeZone: UTC

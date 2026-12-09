@@ -1,0 +1,28 @@
+name: grainflow
+version: "0.1.0"
+config-version: 2
+profile: grainflow
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  grainflow:
+    +materialized: table
+    staging:
+      +schema: silver
+    intermediate:
+      +schema: silver
+    marts:
+      +schema: gold
+
+seeds:
+  grainflow:
+    reference:
+      +schema: silver
+
+flags:
+  send_anonymous_usage_stats: false
