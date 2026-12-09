@@ -95,9 +95,15 @@ the root cause, most likely first. A failed test or a rejected batch is a
 symptom; a hypothesis names what changed to cause it (a commit, an upstream
 change, a config limit, bad values). For each, give one check: a tool call
 whose result would confirm or rule it out, or "none" when the evidence already
-settles it. Also list the repo files a fix would have to change, if a code or
+settles it. The check_argument is the tool's literal argument, never a description:
+a step number or name, a dataset or table name as the evidence spells it, a
+source name, a few search words, or a repo-relative file path; empty when the
+tool takes no argument. Also list the repo files a fix would have to change, if a code or
 config change could fix it (contracts/, transform/models/, transform/tests/,
-spark/conf/spark-defaults.conf, pipeline.yml); otherwise an empty list.
+spark/conf/spark-defaults.conf, pipeline.yml); otherwise an empty list. A field
+change in a contract also needs the staging model that reads that dataset
+(transform/models/staging/stg_<dataset>.sql or similar) in the same change, so
+list both.
 """
 
 DECIDE_SYSTEM = """\
@@ -131,7 +137,12 @@ Choosing the action:
   root cause. Never weaken a data-quality rule (raise a dead-letter limit,
   widen a range, drop or loosen a test) to let bad upstream data through.
   Never for credentials, late data or bad upstream values.
-- escalate: everything else, and whenever you are unsure.
+- escalate: everything else, and whenever you are unsure of the cause.
+- A draft PR is only a proposal: a person reviews it and nothing merges on its
+  own. So when the cause is clear and a change inside those paths removes it
+  (for example the upstream shape changed and the contract and the models that
+  read it can follow), propose the draft PR even if you could not inspect the
+  upstream system itself; say what you could not verify in confidence_reason.
 
 Edits (draft_pr only): exact find/replace pairs against the file contents in
 the evidence. `find` must appear exactly once in the file. Make the smallest
@@ -374,7 +385,7 @@ class Investigation:
             reserve_usd=0.003,
         )
         self.incident.hypotheses = result["hypotheses"][:3]
-        self._files_to_read = result["files_to_read"][:3]
+        self._files_to_read = result["files_to_read"][:4]
         return {}
 
     async def verify(self, state: State) -> State:
@@ -383,7 +394,12 @@ class Investigation:
             if tool == "none" or tool not in TOOL_ARGUMENT or self.calls_left <= 1:
                 continue
             name = TOOL_ARGUMENT[tool]
-            arguments = {name: hypothesis["check_argument"]} if name else {}
+            argument = hypothesis["check_argument"].strip()
+            # Identifiers have no spaces; a sentence here is a description, and calling the
+            # tool with it would only spend a call on an error.
+            if name and name != "query" and (not argument or " " in argument or len(argument) > 120):
+                continue
+            arguments = {name: argument} if name else {}
             if not self.already_called(tool, arguments):
                 await self.call(tool, arguments)
         for path in getattr(self, "_files_to_read", []):

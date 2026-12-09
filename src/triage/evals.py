@@ -63,6 +63,7 @@ class Trial:
     citations_ok: bool = False
     stopped: str | None = None
     cost_usd: float = 0.0
+    cost_by_model: dict[str, float] = field(default_factory=dict)
     tool_calls: int = 0
     seconds: float = 0.0
     clarity: int | None = None
@@ -128,6 +129,7 @@ async def run_trial(scenario: Scenario, rep: int, workdir: Path, llm, settings: 
     trial.citations_ok = not incident.stop_reason and not check_citations(d, set(incident.evidence))
     trial.stopped = incident.stop_reason
     trial.cost_usd = incident.cost_usd
+    trial.cost_by_model = {m: u["usd"] for m, u in incident.budget.get("by_model", {}).items()}
     trial.tool_calls = len(incident.tool_calls)
     trial.seconds = incident.seconds
     trial.rerun_conclusion = incident.action_result.get("conclusion")
@@ -135,7 +137,7 @@ async def run_trial(scenario: Scenario, rep: int, workdir: Path, llm, settings: 
     if incident.pull_request:
         trial.fix_pass = await asyncio.to_thread(verify_fix, copy, incident.pull_request["branch"])
     if judge is not None and incident.issue:
-        trial.clarity = await judge(Path(incident.issue["url"]).read_text())
+        trial.clarity = await judge(Path(incident.issue["url"]).read_text(encoding="utf-8"))
     return trial
 
 
@@ -289,9 +291,9 @@ def write_report(trials: list[Trial], summary: dict[str, Any], out: Path, models
     out.mkdir(parents=True, exist_ok=True)
     stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
     payload = {"at": stamp, "models": models, "summary": summary, "trials": [asdict(t) for t in trials]}
-    (out / f"evals-{stamp}.json").write_text(json.dumps(payload, indent=2))
-    (out / "latest.json").write_text(json.dumps(payload, indent=2))
-    (out / "latest.md").write_text(markdown(trials, summary, models))
+    (out / f"evals-{stamp}.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    (out / "latest.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    (out / "latest.md").write_text(markdown(trials, summary, models), encoding="utf-8")
     return out / "latest.md"
 
 

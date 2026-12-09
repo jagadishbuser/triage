@@ -167,7 +167,7 @@ class LocalExecutor:
         folder = self.outbox / "issues"
         folder.mkdir(parents=True, exist_ok=True)
         number = len(list(folder.glob("*.md"))) + 1
-        (folder / f"{number}.md").write_text(f"# {title}\n\nLabels: {', '.join(labels)}\n\n{body}\n")
+        (folder / f"{number}.md").write_text(f"# {title}\n\nLabels: {', '.join(labels)}\n\n{body}\n", encoding="utf-8")
         return {"number": number, "url": str(folder / f"{number}.md")}
 
     def open_draft_pr(self, run_id: int, head_sha: str, files: dict[str, str], title: str, body: str) -> dict:
@@ -179,7 +179,7 @@ class LocalExecutor:
         self.ws.git("checkout", "-q", "-B", branch, head_sha)
         try:
             for path, text in files.items():
-                (self.ws.repo / path).write_text(text)
+                (self.ws.repo / path).write_text(text, encoding="utf-8")
             sha = self.ws.commit_all(title)
         finally:
             self.ws.git("checkout", "-q", original)
@@ -187,7 +187,7 @@ class LocalExecutor:
         folder.mkdir(parents=True, exist_ok=True)
         number = len(list(folder.glob("*.json"))) + 1
         record = {"number": number, "branch": branch, "sha": sha, "draft": True, "title": title, "body": body}
-        (folder / f"{number}.json").write_text(json.dumps(record, indent=2))
+        (folder / f"{number}.json").write_text(json.dumps(record, indent=2), encoding="utf-8")
         return {"number": number, "branch": branch, "sha": sha, "url": str(folder / f"{number}.json")}
 
     def rerun(self, run_id: int) -> dict[str, Any]:

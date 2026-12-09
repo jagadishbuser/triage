@@ -32,7 +32,7 @@ READ_ONLY = ToolAnnotations(read_only_hint=True, idempotent_hint=True, open_worl
 
 
 def build_server(toolbox: Toolbox) -> MCPServer:
-    server = MCPServer("triage-evidence", instructions=INSTRUCTIONS)
+    server = MCPServer("triage-evidence", instructions=INSTRUCTIONS, log_level="WARNING")
 
     def call(fn, *args: Any) -> dict[str, Any]:
         try:

@@ -16,6 +16,15 @@ from triage.settings import REPO_ROOT, get_settings
 app = typer.Typer(add_completion=False, no_args_is_help=True, help="Diagnose failed Grainflow pipeline runs.")
 
 
+@app.callback()
+def _quiet() -> None:
+    # The MCP server and the HTTP clients log every request at INFO; the CLI prints its own summary.
+    import logging
+
+    for name in ("mcp", "httpx", "anthropic"):
+        logging.getLogger(name).setLevel(logging.WARNING)
+
+
 def _llm():
     # A key in the repo's .env (gitignored) works without exporting it in the shell.
     from dotenv import load_dotenv
@@ -179,10 +188,10 @@ def run_eval(
     )
     summary = summarize(trials)
     path = write_report(trials, summary, out, _models())
-    typer.echo(path.read_text())
+    typer.echo(path.read_text(encoding="utf-8"))
     if os.environ.get("GITHUB_STEP_SUMMARY"):
-        with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
-            f.write(path.read_text())
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+            f.write(path.read_text(encoding="utf-8"))
     problems = gate(summary, min(min_faults, len(chosen)))
     if problems:
         typer.echo("Eval gate failed: " + "; ".join(problems), err=True)
