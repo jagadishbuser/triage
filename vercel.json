@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "python3 web/build.py",
+  "outputDirectory": "web",
+  "installCommand": "true",
+  "framework": null,
+  "headers": [
+    { "source": "/incidents.json", "headers": [{ "key": "Cache-Control", "value": "public, max-age=300" }] }
+  ]
+}
