@@ -17,6 +17,10 @@ app = typer.Typer(add_completion=False, no_args_is_help=True, help="Diagnose fai
 
 
 def _llm():
+    # A key in the repo's .env (gitignored) works without exporting it in the shell.
+    from dotenv import load_dotenv
+
+    load_dotenv(REPO_ROOT / ".env", override=False)
     if not os.environ.get("ANTHROPIC_API_KEY") and not os.environ.get("ANTHROPIC_AUTH_TOKEN"):
         typer.echo("ANTHROPIC_API_KEY is not set. Triage needs it to diagnose.", err=True)
         raise typer.Exit(2)
