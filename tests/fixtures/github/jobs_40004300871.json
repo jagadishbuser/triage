@@ -1,0 +1,305 @@
+{
+ "total_count": 3,
+ "jobs": [
+  {
+   "id": 120588162365,
+   "run_id": 40004300871,
+   "workflow_name": "ci",
+   "head_branch": "main",
+   "run_url": "https://api.github.com/repos/jagadishbuser/grainflow/actions/runs/40004300871",
+   "run_attempt": 1,
+   "node_id": "CR_kwDOVVCoxc8AAAAcE51VPQ",
+   "head_sha": "e7ba7acdd1618be5e6dac503fe11ef96469de897",
+   "url": "https://api.github.com/repos/jagadishbuser/grainflow/actions/jobs/120588162365",
+   "html_url": "https://github.com/jagadishbuser/grainflow/actions/runs/40004300871/job/120588162365",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2026-10-23T18:33:46Z",
+   "started_at": "2026-10-23T18:33:48Z",
+   "completed_at": "2026-10-23T18:33:53Z",
+   "name": "compose",
+   "steps": [
+    {
+     "name": "Set up job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 1,
+     "started_at": "2026-10-23T18:33:49Z",
+     "completed_at": "2026-10-23T18:33:49Z"
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 2,
+     "started_at": "2026-10-23T18:33:49Z",
+     "completed_at": "2026-10-23T18:33:50Z"
+    },
+    {
+     "name": "Run docker compose config --quiet",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 3,
+     "started_at": "2026-10-23T18:33:50Z",
+     "completed_at": "2026-10-23T18:33:50Z"
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 6,
+     "started_at": "2026-10-23T18:33:50Z",
+     "completed_at": "2026-10-23T18:33:51Z"
+    },
+    {
+     "name": "Complete job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 7,
+     "started_at": "2026-10-23T18:33:51Z",
+     "completed_at": "2026-10-23T18:33:51Z"
+    }
+   ],
+   "check_run_url": "https://api.github.com/repos/jagadishbuser/grainflow/check-runs/120588162365",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "runner_id": 1000000044,
+   "runner_name": "GitHub Actions 1000000044",
+   "runner_group_id": 0,
+   "runner_group_name": "GitHub Actions"
+  },
+  {
+   "id": 120588162695,
+   "run_id": 40004300871,
+   "workflow_name": "ci",
+   "head_branch": "main",
+   "run_url": "https://api.github.com/repos/jagadishbuser/grainflow/actions/runs/40004300871",
+   "run_attempt": 1,
+   "node_id": "CR_kwDOVVCoxc8AAAAcE51Whw",
+   "head_sha": "e7ba7acdd1618be5e6dac503fe11ef96469de897",
+   "url": "https://api.github.com/repos/jagadishbuser/grainflow/actions/jobs/120588162695",
+   "html_url": "https://github.com/jagadishbuser/grainflow/actions/runs/40004300871/job/120588162695",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2026-10-23T18:33:46Z",
+   "started_at": "2026-10-23T18:33:48Z",
+   "completed_at": "2026-10-23T18:34:21Z",
+   "name": "dbt",
+   "steps": [
+    {
+     "name": "Set up job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 1,
+     "started_at": "2026-10-23T18:33:48Z",
+     "completed_at": "2026-10-23T18:33:50Z"
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 2,
+     "started_at": "2026-10-23T18:33:50Z",
+     "completed_at": "2026-10-23T18:33:51Z"
+    },
+    {
+     "name": "Run astral-sh/setup-uv@v6",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 3,
+     "started_at": "2026-10-23T18:33:51Z",
+     "completed_at": "2026-10-23T18:33:59Z"
+    },
+    {
+     "name": "Run uv sync --all-extras --frozen",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 4,
+     "started_at": "2026-10-23T18:33:59Z",
+     "completed_at": "2026-10-23T18:34:03Z"
+    },
+    {
+     "name": "dbt build on DuckDB fixtures",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 5,
+     "started_at": "2026-10-23T18:34:03Z",
+     "completed_at": "2026-10-23T18:34:09Z"
+    },
+    {
+     "name": "Dagster definitions load against the Trino manifest",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 6,
+     "started_at": "2026-10-23T18:34:09Z",
+     "completed_at": "2026-10-23T18:34:18Z"
+    },
+    {
+     "name": "Post Run astral-sh/setup-uv@v6",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 11,
+     "started_at": "2026-10-23T18:34:18Z",
+     "completed_at": "2026-10-23T18:34:18Z"
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 12,
+     "started_at": "2026-10-23T18:34:18Z",
+     "completed_at": "2026-10-23T18:34:19Z"
+    },
+    {
+     "name": "Complete job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 13,
+     "started_at": "2026-10-23T18:34:19Z",
+     "completed_at": "2026-10-23T18:34:19Z"
+    }
+   ],
+   "check_run_url": "https://api.github.com/repos/jagadishbuser/grainflow/check-runs/120588162695",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "runner_id": 1000000045,
+   "runner_name": "GitHub Actions 1000000045",
+   "runner_group_id": 0,
+   "runner_group_name": "GitHub Actions"
+  },
+  {
+   "id": 120588163123,
+   "run_id": 40004300871,
+   "workflow_name": "ci",
+   "head_branch": "main",
+   "run_url": "https://api.github.com/repos/jagadishbuser/grainflow/actions/runs/40004300871",
+   "run_attempt": 1,
+   "node_id": "CR_kwDOVVCoxc8AAAAcE51YMw",
+   "head_sha": "e7ba7acdd1618be5e6dac503fe11ef96469de897",
+   "url": "https://api.github.com/repos/jagadishbuser/grainflow/actions/jobs/120588163123",
+   "html_url": "https://github.com/jagadishbuser/grainflow/actions/runs/40004300871/job/120588163123",
+   "status": "completed",
+   "conclusion": "failure",
+   "created_at": "2026-10-23T18:33:46Z",
+   "started_at": "2026-10-23T18:33:48Z",
+   "completed_at": "2026-10-23T18:34:37Z",
+   "name": "python",
+   "steps": [
+    {
+     "name": "Set up job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 1,
+     "started_at": "2026-10-23T18:33:49Z",
+     "completed_at": "2026-10-23T18:33:51Z"
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 2,
+     "started_at": "2026-10-23T18:33:51Z",
+     "completed_at": "2026-10-23T18:33:52Z"
+    },
+    {
+     "name": "Run astral-sh/setup-uv@v6",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 3,
+     "started_at": "2026-10-23T18:33:52Z",
+     "completed_at": "2026-10-23T18:33:58Z"
+    },
+    {
+     "name": "Run actions/setup-java@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 4,
+     "started_at": "2026-10-23T18:33:58Z",
+     "completed_at": "2026-10-23T18:33:59Z"
+    },
+    {
+     "name": "Run uv sync --all-extras --frozen",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 5,
+     "started_at": "2026-10-23T18:33:59Z",
+     "completed_at": "2026-10-23T18:34:03Z"
+    },
+    {
+     "name": "Lint",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 6,
+     "started_at": "2026-10-23T18:34:03Z",
+     "completed_at": "2026-10-23T18:34:03Z"
+    },
+    {
+     "name": "Contracts",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 7,
+     "started_at": "2026-10-23T18:34:03Z",
+     "completed_at": "2026-10-23T18:34:05Z"
+    },
+    {
+     "name": "Breaking contract changes need a version bump",
+     "status": "completed",
+     "conclusion": "skipped",
+     "number": 8,
+     "started_at": "2026-10-23T18:34:05Z",
+     "completed_at": "2026-10-23T18:34:05Z"
+    },
+    {
+     "name": "Tests",
+     "status": "completed",
+     "conclusion": "failure",
+     "number": 9,
+     "started_at": "2026-10-23T18:34:05Z",
+     "completed_at": "2026-10-23T18:34:35Z"
+    },
+    {
+     "name": "Post Run actions/setup-java@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 16,
+     "started_at": "2026-10-23T18:34:35Z",
+     "completed_at": "2026-10-23T18:34:35Z"
+    },
+    {
+     "name": "Post Run astral-sh/setup-uv@v6",
+     "status": "completed",
+     "conclusion": "skipped",
+     "number": 17,
+     "started_at": "2026-10-23T18:34:35Z",
+     "completed_at": "2026-10-23T18:34:35Z"
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 18,
+     "started_at": "2026-10-23T18:34:35Z",
+     "completed_at": "2026-10-23T18:34:35Z"
+    },
+    {
+     "name": "Complete job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 19,
+     "started_at": "2026-10-23T18:34:35Z",
+     "completed_at": "2026-10-23T18:34:35Z"
+    }
+   ],
+   "check_run_url": "https://api.github.com/repos/jagadishbuser/grainflow/check-runs/120588163123",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "runner_id": 1000000046,
+   "runner_name": "GitHub Actions 1000000046",
+   "runner_group_id": 0,
+   "runner_group_name": "GitHub Actions"
+  }
+ ]
+}

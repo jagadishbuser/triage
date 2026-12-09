@@ -1,0 +1,32 @@
+{
+ "commits": [
+  {
+   "sha": "e7ba7acdd1618be5e6dac503fe11ef96469de897",
+   "commit": {
+    "message": "Limit the corn belt mart to Crop Progress states (#6)\n\nNASS publishes corn condition for 41 states, including minor producers\nlike CT, RI and VT. An equal-weight average across all of them dilutes\nthe signal from the states that drive prices. The mart now uses the 18\nstates rated in USDA's national Crop Progress report.\n\nCo-authored-by: Jagadish Butukuri <[email]>"
+   }
+  }
+ ],
+ "files": [
+  {
+   "filename": "transform/models/marts/_marts.yml",
+   "status": "modified",
+   "patch": "@@ -142,6 +142,12 @@ models:\n         data_type: double\n       - name: states_reporting\n         data_type: bigint\n+        description: Crop Progress states (max 18 for corn) with a rating that week.\n+        data_tests:\n+          - in_range:\n+              arguments:\n+                min_value: 0\n+                max_value: 18\n \n   - name: rpt_quarantine_daily\n     description: Count of records rejected by contract checks, per contract, day and reason."
+  },
+  {
+   "filename": "transform/models/marts/mart_corn_belt_weekly.sql",
+   "status": "modified",
+   "patch": "@@ -53,13 +53,17 @@ weather_weekly as (\n condition_weekly as (\n \n     select\n-        cast(date_trunc('week', week_ending) as date) as week_start,\n-        avg(pct_good_excellent) as avg_pct_good_excellent,\n-        avg(good_excellent_change) as avg_good_excellent_change,\n+        cast(date_trunc('week', conditions.week_ending) as date) as week_start,\n+        avg(conditions.pct_good_excellent) as avg_pct_good_excellent,\n+        avg(conditions.good_excellent_change) as avg_good_excellent_change,\n         count(*) as states_reporting\n-    from {{ ref('fct_crop_condition_weekly') }}\n-    where commodity = 'CORN'\n-    group by cast(date_trunc('week', week_ending) as date)\n+    from {{ ref('fct_crop_condition_weekly') }} as conditions\n+    -- Only the major producing states; minor states would dilute the signal.\n+    inner join {{ ref('ref_crop_progress_states') }} as major\n+        on conditions.commodity = major.commodity\n+        and conditions.state_alpha = major.state_alpha\n+    where conditions.commodity = 'CORN'\n+    group by cast(date_trunc('week', conditions.week_ending) as date)\n \n )\n "
+  },
+  {
+   "filename": "transform/seeds/_seeds.yml",
+   "status": "modified",
+   "patch": "@@ -7,6 +7,16 @@ seeds:\n       - name: symbol\n         data_tests: [unique, not_null]\n \n+  - name: ref_crop_progress_states\n+    description: >\n+      The 18 states per crop that USDA's national Crop Progress report rates.\n+      NASS also publishes condition for minor states (CT, RI, VT...); averaging\n+      those in with equal weight would drown out the states that set prices.\n+    data_tests:\n+      - unique_combination:\n+          arguments:\n+            columns: [commodity, state_alpha]\n+\n   # Fixtures mirror the bronze Iceberg tables column for column.\n   - name: price_bars\n     config:"
+  },
+  {
+   "filename": "transform/seeds/reference/ref_crop_progress_states.csv",
+   "status": "added",
+   "patch": "@@ -0,0 +1,37 @@\n+commodity,state_alpha\n+CORN,CO\n+CORN,IA\n+CORN,IL\n+CORN,IN\n+CORN,KS\n+CORN,KY\n+CORN,MI\n+CORN,MN\n+CORN,MO\n+CORN,NC\n+CORN,ND\n+CORN,NE\n+CORN,OH\n+CORN,PA\n+CORN,SD\n+CORN,TN\n+CORN,TX\n+CORN,WI\n+SOYBEANS,AR\n+SOYBEANS,IA\n+SOYBEANS,IL\n+SOYBEANS,IN\n+SOYBEANS,KS\n+SOYBEANS,KY\n+SOYBEANS,LA\n+SOYBEANS,MI\n+SOYBEANS,MN\n+SOYBEANS,MO\n+SOYBEANS,MS\n+SOYBEANS,NC\n+SOYBEANS,ND\n+SOYBEANS,NE\n+SOYBEANS,OH\n+SOYBEANS,SD\n+SOYBEANS,TN\n+SOYBEANS,WI"
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "id": 40004300871,
+ "name": "ci",
+ "head_branch": "main",
+ "head_sha": "e7ba7acdd1618be5e6dac503fe11ef96469de897",
+ "path": ".github/workflows/ci.yml",
+ "event": "push",
+ "status": "completed",
+ "conclusion": "failure",
+ "workflow_id": 394354567,
+ "html_url": "https://github.com/jagadishbuser/grainflow/actions/runs/40004300871",
+ "created_at": "2026-10-23T18:33:45Z",
+ "updated_at": "2026-10-23T18:34:38Z",
+ "run_attempt": 1,
+ "run_started_at": "2026-10-23T18:33:45Z",
+ "head_commit": {
+  "id": "e7ba7acdd1618be5e6dac503fe11ef96469de897",
+  "tree_id": "c0ea84dc564a87412d785b2d6208013c86621d80",
+  "message": "Limit the corn belt mart to Crop Progress states (#6)\n\nNASS publishes corn condition for 41 states, including minor producers\nlike CT, RI and VT. An equal-weight average across all of them dilutes\nthe signal from the states that drive prices. The mart now uses the 18\nstates rated in USDA's national Crop Progress report.\n\nCo-authored-by: Jagadish Butukuri <[email]>",
+  "timestamp": "2026-10-23T18:33:42Z"
+ }
+}
