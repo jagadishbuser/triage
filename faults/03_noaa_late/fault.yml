@@ -1,0 +1,7 @@
+title: NOAA data late
+fails_at: freshness
+provenance: planted
+description: >
+  api.weather.gov stops delivering new observations; the last batch arrived 30
+  hours ago against a 2-hour freshness target. Nothing in the repo is wrong and
+  no code change can fix it.

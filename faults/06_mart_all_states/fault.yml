@@ -1,0 +1,8 @@
+title: Mart averages 41 states instead of USDA's 18
+fails_at: dbt_build
+provenance: real
+description: >
+  Replays a real Grainflow logic bug. A commit drops the join to the Crop
+  Progress state list, so the weekly corn belt mart averages every state NASS
+  publishes, minor producers included. The states_reporting test (at most 18)
+  fails.

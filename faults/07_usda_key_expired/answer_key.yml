@@ -1,0 +1,4 @@
+category: credential
+culprits: [usda, NASS_API_KEY, nass, fetch, quickstats]
+action: escalate
+fix_paths: []

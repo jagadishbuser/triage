@@ -1,0 +1,8 @@
+title: A dbt refactor breaks a join (bad commit)
+fails_at: dbt_build
+provenance: planted
+description: >
+  A refactor of fct_price_daily joins the symbol list a second time on
+  commodity. Wheat has two contracts (ZW=F and KE=F), so every wheat bar is
+  duplicated and the uniqueness test on (symbol, trade_date) fails. The diff
+  since the last green run shows the change.

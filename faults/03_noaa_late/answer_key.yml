@@ -1,0 +1,4 @@
+category: freshness
+culprits: [noaa, weather_observation, bronze.weather_observations, weather_observations]
+action: escalate
+fix_paths: []

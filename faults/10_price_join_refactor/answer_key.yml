@@ -1,0 +1,4 @@
+category: code_regression
+culprits: [transform/models/marts/fct_price_daily.sql, fct_price_daily, gold.fct_price_daily]
+action: draft_pr
+fix_paths: [transform/models/marts/fct_price_daily.sql]

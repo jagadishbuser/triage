@@ -1,0 +1,9 @@
+title: Spark out of memory on a big backfill
+fails_at: stream_to_bronze
+provenance: real
+description: >
+  Replays a real Grainflow incident. A 10-year price backfill delivers about
+  2,500 daily partitions in one micro-batch; with the Iceberg fanout writer
+  every partition holds an open Parquet file and the driver runs out of heap.
+  The real fix sorted rows by partition and switched to clustered writes. The
+  sandbox models the writer's memory instead of starting a JVM.

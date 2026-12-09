@@ -1,0 +1,4 @@
+category: duplicates
+culprits: [stg_crop_condition, transform/models/staging/stg_crop_condition.sql, silver.stg_crop_condition]
+action: draft_pr
+fix_paths: [transform/models/staging/stg_crop_condition.sql]

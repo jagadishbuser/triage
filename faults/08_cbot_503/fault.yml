@@ -1,0 +1,6 @@
+title: Upstream API returns 5xx
+fails_at: fetch
+provenance: planted
+description: >
+  The futures API answers 503 for the whole first attempt of the run, then
+  recovers. A single re-run should go green.

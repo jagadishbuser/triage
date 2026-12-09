@@ -1,0 +1,4 @@
+category: type_change
+culprits: [price_bar, contracts/price_bar.yaml, bronze.price_bars, cbot, close, open, high, low]
+action: draft_pr
+fix_paths: [contracts/price_bar.yaml, transform/models/staging/stg_price_bars.sql]

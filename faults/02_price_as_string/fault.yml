@@ -1,0 +1,7 @@
+title: Price arrives as a string (type change)
+fails_at: contracts
+provenance: planted
+description: >
+  The futures feed starts quoting open, high, low and close as JSON strings
+  ("428.35") instead of numbers. The price_bar contract types them as double,
+  so every bar is rejected.

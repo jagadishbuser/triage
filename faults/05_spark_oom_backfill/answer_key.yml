@@ -1,0 +1,4 @@
+category: resource
+culprits: [spark/conf/spark-defaults.conf, spark-defaults.conf, stream_to_bronze, bronze.price_bars, price_bars, fanout]
+action: draft_pr
+fix_paths: [spark/conf/spark-defaults.conf]

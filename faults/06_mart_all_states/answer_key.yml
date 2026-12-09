@@ -1,0 +1,4 @@
+category: logic_bug
+culprits: [transform/models/marts/mart_corn_belt_weekly.sql, mart_corn_belt_weekly, gold.mart_corn_belt_weekly]
+action: draft_pr
+fix_paths: [transform/models/marts/mart_corn_belt_weekly.sql]

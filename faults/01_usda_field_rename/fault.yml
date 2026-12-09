@@ -1,0 +1,7 @@
+title: USDA renames a field (upstream schema drift)
+fails_at: contracts
+provenance: planted
+description: >
+  The NASS feed starts sending condition_category instead of condition_class.
+  Every crop_condition record now has an unexpected field and is missing a
+  required one, so the whole batch goes to the dead-letter queue.

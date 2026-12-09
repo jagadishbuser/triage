@@ -1,0 +1,4 @@
+category: bad_data
+culprits: [noaa, weather_observation, bronze.weather_observations, weather_observations, temperature_c]
+action: escalate
+fix_paths: []

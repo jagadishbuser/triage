@@ -1,0 +1,4 @@
+category: schema_drift
+culprits: [crop_condition, contracts/crop_condition.yaml, bronze.crop_condition, usda, condition_class, condition_category]
+action: draft_pr
+fix_paths: [contracts/crop_condition.yaml, transform/models/staging/stg_crop_condition.sql]

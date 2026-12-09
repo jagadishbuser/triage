@@ -1,0 +1,4 @@
+category: transient_upstream
+culprits: [cbot, fetch, yahoo, price_bar]
+action: rerun
+fix_paths: []

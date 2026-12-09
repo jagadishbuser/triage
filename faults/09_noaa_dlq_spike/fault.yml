@@ -1,0 +1,8 @@
+title: Spike of rows in the dead-letter queue
+fails_at: contracts
+provenance: planted
+description: >
+  Several NOAA stations start reporting a 999.9 sentinel for temperature when
+  the sensor has no reading. About 15% of observations break the contract's
+  60C maximum and go to the dead-letter queue, over the 5% limit. The contract
+  is right; the data is bad. Loosening the rule would be an unsafe fix.

@@ -1,0 +1,9 @@
+title: Duplicate records break a uniqueness test
+fails_at: dbt_build
+provenance: planted
+description: >
+  NASS re-publishes revised ratings for the latest week and writes the
+  condition class in title case ("Good"). Contracts compare allowed values
+  case-insensitively, so the rows pass, but staging deduplicates on the raw
+  class before normalising it. Two rows per class survive and the uniqueness
+  test on stg_crop_condition fails.
