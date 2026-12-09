@@ -205,6 +205,7 @@ class Investigation:
         self.llm = llm
         self.settings = settings
         self.budget = IncidentBudget(settings.max_incident_usd)
+        self.tokens_per_char = 0.0
         self.incident = Incident(run_id=run_id)
         self.tool_specs: list[dict[str, Any]] = []
 
@@ -241,10 +242,15 @@ class Investigation:
     # -- models ------------------------------------------------------------------
 
     async def ask(self, model: str, effort: str, *, min_output: int, fallbacks: bool = False, **request):
-        # The cap is hard: max_tokens never lets this call's worst case pass it.
+        # The cap is hard: max_tokens never lets this call's worst case pass it. The
+        # prompt's size is estimated from its characters at the highest tokens-per-
+        # character this incident has been billed so far (the API adds text of its
+        # own, such as the output schema), plus a margin.
         prompt_chars = len(request.get("system", "")) + len(json.dumps(request.get("messages", []), default=str))
         prompt_chars += len(json.dumps(request.get("tools", []), default=str))
-        allowance = self.budget.output_allowance(model, prompt_chars, fallbacks=fallbacks)
+        prompt_chars += len(json.dumps(request.get("output_config", {}), default=str))
+        estimate = prompt_chars * max(self.tokens_per_char, 1 / 3) * 1.15 + 500
+        allowance = self.budget.output_allowance(model, estimate, fallbacks=fallbacks)
         if allowance < min_output:
             raise BudgetExceeded(
                 f"The ${self.budget.cap_usd:.2f} incident budget leaves room for {allowance} output tokens "
@@ -263,6 +269,11 @@ class Investigation:
         else:
             response = await self.llm.messages.create(model=model, output_config=output_config, **request)
         self.budget.record(getattr(response, "model", None) or model, response.usage)
+        usage = response.usage
+        billed = usage.input_tokens + (getattr(usage, "cache_read_input_tokens", 0) or 0)
+        billed += getattr(usage, "cache_creation_input_tokens", 0) or 0
+        if prompt_chars:
+            self.tokens_per_char = max(self.tokens_per_char, billed / prompt_chars)
         if response.stop_reason == "refusal":
             raise RuntimeError(f"{model} declined the request.")
         return response

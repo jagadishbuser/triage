@@ -15,7 +15,7 @@ result against the fault's `answer_key.yml`. Each fault runs three times
 | Fix pass rate | For each draft PR, the pipeline is re-run on the `triage/<run-id>` branch in the sandbox. Pass = the run goes green. | reported |
 | Re-run outcome | For the transient fault, whether the single re-run went green. | reported |
 | Time | Wall-clock seconds from failure to filed issue, median over trials. | reported |
-| Cost | Token cost per incident from the API's usage numbers and the price table in `settings.py`. | per-incident cap $0.05 |
+| Cost | Token cost per incident from the API's usage numbers and the price table in `settings.py`. | per-incident cap $0.08, enforced on every call |
 | Clarity | A small model scores the issue text 1–5 for whether an on-call engineer could act on it. Only this is judged by a model; everything above is graded in code. | reported |
 
 ## The fault library

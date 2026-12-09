@@ -24,7 +24,10 @@ class Settings(BaseSettings):
 
     # Limits per incident.
     max_tool_calls: int = 15
-    max_incident_usd: float = 0.05
+    # Hard: each model call's max_tokens comes from what is left (see agent.ask). The
+    # worst case of a diagnosis is about $0.055 and the mean incident about $0.04;
+    # $0.05 cut diagnoses off in the second eval run.
+    max_incident_usd: float = 0.08
     timeout_s: float = 300.0
     # A diagnosis that fails validation (missing or unknown citations, an edit
     # outside the allowlist) is sent back with the reasons this many times.

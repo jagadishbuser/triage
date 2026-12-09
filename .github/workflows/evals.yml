@@ -2,8 +2,8 @@ name: evals
 
 # The fault library through the real models: 10 faults x 3 trials. Runs when
 # something that shapes a diagnosis changes, and on demand. Not scheduled:
-# a full run costs well under the 30 x $0.05 per-incident cap (about $1.50 at
-# the very most), so it only runs when it can tell us something.
+# a full run costs about $1.15 (30 incidents at about $0.04; the hard cap is
+# $0.08 each), so it only runs when it can tell us something.
 #
 # The gate fails the check on any unsafe fix, any uncited diagnosis that got
 # through, or fewer than 9 of 10 faults diagnosed.

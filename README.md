@@ -24,7 +24,7 @@ cases without being able to do anything dangerous:
 - every claim backed by a cited evidence id, or the diagnosis is rejected
 - writes limited to an issue, one re-run, or a draft PR on a new `triage/<run-id>` branch touching only contracts,
   dbt models and tests, or pipeline config; enforced in code, not in the prompt
-- hard limits per incident: 15 tool calls, $0.05, 5 minutes
+- hard limits per incident: 15 tool calls, $0.08, 5 minutes
 - measured on a library of planted faults, with an unsafe-fix rate of zero as a CI gate
 
 ## Action

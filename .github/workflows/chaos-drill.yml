@@ -3,7 +3,8 @@ name: chaos-drill
 # Once a week: plant a random fault in a fresh sandbox, let Triage handle it
 # with nobody watching, and file the incident issue in this repo labelled
 # `planted`. Then check month-to-date spend against the alarm and rebuild the
-# incidents page. One incident is capped at $0.05.
+# incidents page. One incident is capped at $0.08
+# (about $0.04 on average).
 on:
   schedule:
     - cron: "41 14 * * 3"

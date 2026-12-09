@@ -91,9 +91,9 @@ def test_output_allowance_keeps_the_worst_case_under_the_cap():
     from triage.budget import IncidentBudget
     from triage.settings import PRICES
 
-    budget = IncidentBudget(cap_usd=0.05)
+    budget = IncidentBudget(cap_usd=0.08)
     price = PRICES["claude-sonnet-5-5"]
-    allowance = budget.output_allowance("claude-sonnet-5-5", 30_000)
-    worst = (30_000 / 3 * price["input"] + allowance * price["output"]) / 1_000_000
-    assert allowance > 0 and worst <= 0.05
-    assert budget.output_allowance("claude-sonnet-5-5", 10_000_000) == 0
+    allowance = budget.output_allowance("claude-sonnet-5-5", 15_000)
+    worst = (15_000 * price["input"] + allowance * price["output"]) / 1_000_000
+    assert allowance > 0 and worst <= 0.08
+    assert budget.output_allowance("claude-sonnet-5-5", 1_000_000) == 0
