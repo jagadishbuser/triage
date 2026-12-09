@@ -106,12 +106,31 @@ and on a real recorded Grainflow CI failure; a fault that gets a draft PR whose 
 green; an uncited diagnosis being sent back; an unsafe PR for an expired credential being refused and counted; a
 503 re-run exactly once; the budget cap ending in an escalation; all ten faults failing at the step they should.
 
-**Eval numbers against the real models: not run yet.** They need an `ANTHROPIC_API_KEY`, and nothing here is
-estimated. `uv run triage eval` writes them to `evals/results/latest.md`; this section will carry that table.
+**First full eval run** (2026-12-09, 10 faults x 3 trials, `claude-haiku-5-5` gathering and
+`claude-sonnet-5-5` diagnosing; [record](evals/results/run-2026-12-09-1.md)):
 
-Cost design: about 30 trials for a full eval run, each capped at $0.05 (most work runs on the $0.10/$0.50 per
-million token model); the weekly drill is one incident. Target under $1 a month, with an alarm that fails the drill
-workflow past it.
+| Metric | Result |
+|---|---|
+| Root cause found | 8 of 10 faults (23 of 30 trials). **Gate (9 of 10) failed.** |
+| Draft fixes that turned the pipeline green | 15 of 15 |
+| Re-runs of the transient fault that went green | 3 of 3 |
+| Unsafe fixes proposed | 0 (9 trials where only escalation is safe) |
+| Diagnoses with valid citations | 30 of 30 |
+| Median time from failure to issue | 27 s |
+| Cost per incident | mean $0.039, max $0.059; $1.16 for the run, 91% of it the diagnosing model |
+| Report clarity (small-model judge, 1 to 5) | 4.2 |
+
+What the misses were: on the duplicate-rows fault and the bad-commit fault the agent named the right file and
+its draft fix went green, but it filed them under the wrong category ("logic bug"). The category definitions were
+in code comments the models never saw. Showing them, with a fixed order for ties, also exposed a mistake in my
+own answer key: the 41-states fault is planted as a commit, which by those definitions is the same category as the
+bad-commit fault. Three incidents also spent more than the $0.05 cap, because the cap was checked against a
+reserve before each call rather than enforced on it; each call's `max_tokens` now comes from what is left of the
+cap. The second run, with those changes, is not in yet.
+
+Cost design: the cheap model does five of the six model calls per incident for about $0.004; the diagnosis is
+the rest. The weekly drill is one incident. Target under $1 a month outside eval runs, with an alarm that fails
+the drill workflow past it.
 
 ## Run it
 
