@@ -78,6 +78,18 @@ class IncidentBudget:
                 f"(${self.spent:.4f} spent, next step needs up to ${reserve_usd:.4f})."
             )
 
+    def output_allowance(self, model: str, prompt_chars: int, *, fallbacks: bool = False) -> int:
+        """Output tokens the next call can spend without passing the cap.
+
+        The prompt is costed at 3 characters a token (English and JSON run closer
+        to 4, so this overestimates), and a call that may be answered by a fallback
+        model is priced at the most expensive known rate. Used as max_tokens, this
+        makes the cap hard: the worst case of the call fits in what is left.
+        """
+        price = max(PRICES.values(), key=lambda p: p["output"]) if fallbacks else price_for(model)
+        left = self.cap_usd - self.spent - prompt_chars / 3 * price["input"] / 1_000_000
+        return max(0, int(left * 1_000_000 / price["output"]))
+
     def to_json(self) -> dict[str, Any]:
         return {
             "spent_usd": round(self.spent, 6),

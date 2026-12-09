@@ -26,6 +26,24 @@ CATEGORIES = [
 ]
 ACTIONS = ["draft_pr", "rerun", "escalate"]
 
+# What the models see. The order breaks ties: pick the first category that fits.
+CATEGORY_GUIDE = """Categories (when more than one fits, pick the first in this list that does):
+- credential: a missing, expired or revoked secret (401/403 from a source).
+- transient_upstream: a source API error a retry can clear (5xx, timeout, reset).
+- freshness: a source is late or silent; nothing in the data or code is wrong.
+- code_regression: a commit since the last green run introduced the failure,
+  whatever kind of bug it is. The diff shows the change.
+- schema_drift: a source renamed, added or removed a field.
+- type_change: a source changed a field's type.
+- duplicates: duplicate or near-duplicate records break a uniqueness guarantee,
+  with no commit behind it, even if the dedup logic could be stronger.
+- bad_data: a source sent values that break a rule that is right.
+- resource: out of memory, disk or time in the compute layer.
+- logic_bug: transformation logic computes the wrong thing, and no recent
+  commit introduced it (it was wrong before and new data exposed it).
+- unknown: the evidence does not settle it.
+"""
+
 _EVIDENCE_LIST = {"type": "array", "items": {"type": "string"}}
 
 DIAGNOSIS_SCHEMA: dict[str, Any] = {

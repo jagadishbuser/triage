@@ -1,4 +1,7 @@
-category: logic_bug
+# Was logic_bug. The fault is planted as a commit since the last green run, which
+# is code_regression by the definitions in src/triage/diagnosis.py. The first full
+# eval run (2026-12-09) exposed the inconsistency with fault 10.
+category: code_regression
 culprits: [transform/models/marts/mart_corn_belt_weekly.sql, mart_corn_belt_weekly, gold.mart_corn_belt_weekly]
 action: draft_pr
 fix_paths: [transform/models/marts/mart_corn_belt_weekly.sql]

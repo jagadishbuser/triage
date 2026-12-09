@@ -59,7 +59,7 @@ class ScriptedModel:
         return self.replies.pop(0)
 
 
-def classify(category="logic_bug"):
+def classify(category="code_regression"):
     return reply(text({"category": category, "component": "dbt", "reasoning": "a test failed"}))
 
 
@@ -68,7 +68,7 @@ def hypothesize(tool_name="none", argument="", files=()):
         text(
             {
                 "hypotheses": [
-                    {"statement": "h", "category": "logic_bug", "check_tool": tool_name, "check_argument": argument}
+                    {"statement": "h", "category": "code_regression", "check_tool": tool_name, "check_argument": argument}
                 ],
                 "files_to_read": list(files),
             }
@@ -79,7 +79,7 @@ def hypothesize(tool_name="none", argument="", files=()):
 def diagnosis(**changes):
     base = {
         "title": "mart lost the Crop Progress state filter",
-        "category": "logic_bug",
+        "category": "code_regression",
         "culprit": {"kind": "file", "name": "transform/models/marts/mart_corn_belt_weekly.sql"},
         "summary": "The mart test on states_reporting failed after a commit dropped the 18-state join.",
         "since": "the commit after the last green run",

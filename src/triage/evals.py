@@ -63,7 +63,7 @@ class Trial:
     citations_ok: bool = False
     stopped: str | None = None
     cost_usd: float = 0.0
-    cost_by_model: dict[str, float] = field(default_factory=dict)
+    usage_by_model: dict[str, dict] = field(default_factory=dict)
     tool_calls: int = 0
     seconds: float = 0.0
     clarity: int | None = None
@@ -129,7 +129,7 @@ async def run_trial(scenario: Scenario, rep: int, workdir: Path, llm, settings: 
     trial.citations_ok = not incident.stop_reason and not check_citations(d, set(incident.evidence))
     trial.stopped = incident.stop_reason
     trial.cost_usd = incident.cost_usd
-    trial.cost_by_model = {m: u["usd"] for m, u in incident.budget.get("by_model", {}).items()}
+    trial.usage_by_model = incident.budget.get("by_model", {})
     trial.tool_calls = len(incident.tool_calls)
     trial.seconds = incident.seconds
     trial.rerun_conclusion = incident.action_result.get("conclusion")

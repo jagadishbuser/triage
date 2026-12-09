@@ -17,8 +17,10 @@ class Settings(BaseSettings):
     diagnose_model: str = "claude-sonnet-5-5"
     gather_effort: str = "low"
     diagnose_effort: str = "medium"
-    # Route a refused diagnosis to Anthropic's default fallback model.
-    diagnose_fallbacks: bool = True
+    # Route a refused diagnosis to Anthropic's default fallback model. Off by default:
+    # the fallback may be a pricier model, which the hard per-incident cap would have
+    # to reserve for on every diagnosis. A refusal ends in an escalation instead.
+    diagnose_fallbacks: bool = False
 
     # Limits per incident.
     max_tool_calls: int = 15

@@ -33,11 +33,11 @@ from mcp import Client
 
 from triage import actions
 from triage.budget import BudgetExceeded, IncidentBudget
-from triage.diagnosis import CATEGORIES, DIAGNOSIS_SCHEMA, check_citations
+from triage.diagnosis import CATEGORIES, CATEGORY_GUIDE, DIAGNOSIS_SCHEMA, check_citations
 from triage.evidence import evidence_from_result
 from triage.settings import Settings
 
-MAX_EVIDENCE_CHARS = 3500
+MAX_EVIDENCE_CHARS = 3000
 MAX_GATHER_TURNS = 8
 TOOL_ARGUMENT = {
     "get_run_summary": None,
@@ -71,6 +71,7 @@ Categories:
 - unknown
 This is a first guess to steer evidence gathering, not the verdict.
 """
+CLASSIFY_SYSTEM += "\n" + CATEGORY_GUIDE
 
 GATHER_SYSTEM = """\
 You gather evidence about one failed Grainflow run. You do not diagnose.
@@ -105,6 +106,7 @@ change in a contract also needs the staging model that reads that dataset
 (transform/models/staging/stg_<dataset>.sql or similar) in the same change, so
 list both.
 """
+HYPOTHESIZE_SYSTEM += "\n" + CATEGORY_GUIDE
 
 DECIDE_SYSTEM = """\
 You are Triage, the on-call engineer for Grainflow, a lakehouse pipeline: fetch
@@ -152,6 +154,7 @@ draft_pr, return an empty edits list.
 
 how_to_verify: the exact command or query a person should run.
 """
+DECIDE_SYSTEM += "\n" + CATEGORY_GUIDE
 
 
 @dataclass
@@ -237,8 +240,17 @@ class Investigation:
 
     # -- models ------------------------------------------------------------------
 
-    async def ask(self, model: str, effort: str, *, reserve_usd: float, fallbacks: bool = False, **request):
-        self.budget.check(reserve_usd)
+    async def ask(self, model: str, effort: str, *, min_output: int, fallbacks: bool = False, **request):
+        # The cap is hard: max_tokens never lets this call's worst case pass it.
+        prompt_chars = len(request.get("system", "")) + len(json.dumps(request.get("messages", []), default=str))
+        prompt_chars += len(json.dumps(request.get("tools", []), default=str))
+        allowance = self.budget.output_allowance(model, prompt_chars, fallbacks=fallbacks)
+        if allowance < min_output:
+            raise BudgetExceeded(
+                f"The ${self.budget.cap_usd:.2f} incident budget leaves room for {allowance} output tokens "
+                f"(${self.budget.spent:.4f} spent); this step needs at least {min_output}."
+            )
+        request["max_tokens"] = min(request["max_tokens"], allowance)
         output_config = {"effort": effort, **request.pop("output_config", {})}
         if fallbacks:
             response = await self.llm.beta.messages.create(
@@ -292,7 +304,7 @@ class Investigation:
                 },
             },
             max_tokens=2000,
-            reserve_usd=0.002,
+            min_output=600,
         )
         return {}
 
@@ -325,7 +337,7 @@ class Investigation:
                 tools=self.tool_specs,
                 messages=messages,
                 max_tokens=4000,
-                reserve_usd=0.003,
+                min_output=800,
             )
             messages.append({"role": "assistant", "content": [_as_param(b) for b in response.content]})
             uses = [b for b in response.content if b.type == "tool_use"]
@@ -382,7 +394,7 @@ class Investigation:
                 },
             },
             max_tokens=3000,
-            reserve_usd=0.003,
+            min_output=800,
         )
         self.incident.hypotheses = result["hypotheses"][:3]
         self._files_to_read = result["files_to_read"][:4]
@@ -417,7 +429,6 @@ class Investigation:
                 + "\n- ".join(problems)
                 + "\n\nReturn a corrected diagnosis."
             )
-        reserve = 0.002 + len(prompt) / 3.5 * 2e-6 + 6000 * 1e-5
         self.incident.diagnosis = await self.ask_json(
             self.settings.diagnose_model,
             self.settings.diagnose_effort,
@@ -425,7 +436,7 @@ class Investigation:
             prompt,
             DIAGNOSIS_SCHEMA,
             max_tokens=12000,
-            reserve_usd=min(reserve, 0.03),
+            min_output=2200,
             fallbacks=self.settings.diagnose_fallbacks,
         )
         return {"tries": state.get("tries", 0) + 1}

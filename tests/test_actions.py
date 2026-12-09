@@ -85,3 +85,15 @@ def test_policy_allows_one_rerun_for_transient_failures_only():
 
 def test_branch_names():
     assert actions.branch_for(7003) == "triage/7003"
+
+
+def test_output_allowance_keeps_the_worst_case_under_the_cap():
+    from triage.budget import IncidentBudget
+    from triage.settings import PRICES
+
+    budget = IncidentBudget(cap_usd=0.05)
+    price = PRICES["claude-sonnet-5-5"]
+    allowance = budget.output_allowance("claude-sonnet-5-5", 30_000)
+    worst = (30_000 / 3 * price["input"] + allowance * price["output"]) / 1_000_000
+    assert allowance > 0 and worst <= 0.05
+    assert budget.output_allowance("claude-sonnet-5-5", 10_000_000) == 0
