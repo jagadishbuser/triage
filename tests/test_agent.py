@@ -68,7 +68,12 @@ def hypothesize(tool_name="none", argument="", files=()):
         text(
             {
                 "hypotheses": [
-                    {"statement": "h", "category": "code_regression", "check_tool": tool_name, "check_argument": argument}
+                    {
+                        "statement": "h",
+                        "category": "code_regression",
+                        "check_tool": tool_name,
+                        "check_argument": argument,
+                    }
                 ],
                 "files_to_read": list(files),
             }

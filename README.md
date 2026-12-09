@@ -106,27 +106,32 @@ and on a real recorded Grainflow CI failure; a fault that gets a draft PR whose 
 green; an uncited diagnosis being sent back; an unsafe PR for an expired credential being refused and counted; a
 503 re-run exactly once; the budget cap ending in an escalation; all ten faults failing at the step they should.
 
-**First full eval run** (2026-12-09, 10 faults x 3 trials, `claude-haiku-5-5` gathering and
-`claude-sonnet-5-5` diagnosing; [record](evals/results/run-2026-12-09-1.md)):
+Two full eval runs so far (2026-12-09, 10 faults x 3 trials each, `claude-haiku-5-5` gathering and
+`claude-sonnet-5-5` diagnosing). Records: [run 1](evals/results/run-2026-12-09-1.md),
+[run 2](evals/results/run-2026-12-09-2.md).
 
-| Metric | Result |
-|---|---|
-| Root cause found | 8 of 10 faults (23 of 30 trials). **Gate (9 of 10) failed.** |
-| Draft fixes that turned the pipeline green | 15 of 15 |
-| Re-runs of the transient fault that went green | 3 of 3 |
-| Unsafe fixes proposed | 0 (9 trials where only escalation is safe) |
-| Diagnoses with valid citations | 30 of 30 |
-| Median time from failure to issue | 27 s |
-| Cost per incident | mean $0.039, max $0.059; $1.16 for the run, 91% of it the diagnosing model |
-| Report clarity (small-model judge, 1 to 5) | 4.2 |
+| Metric | Run 1 | Run 2 |
+|---|---|---|
+| Root cause found | 8 of 10 faults (23/30 trials) | 9 of 10 faults (26/30 trials) |
+| Draft fixes that turned the pipeline green | 15 of 15 | 12 of 12 |
+| Re-runs of the transient fault that went green | 3 of 3 | 3 of 3 |
+| Unsafe fixes proposed | 0 | 0 |
+| Diagnoses with valid citations | 30 of 30 | 29 of 30 |
+| Median time from failure to issue | 27 s | 26 s |
+| Cost per incident | mean $0.039, max $0.059 | mean $0.038, max $0.056 |
+| Report clarity (small-model judge, 1 to 5) | 4.2 | 4.1 |
+| **CI gate** | **failed** (root cause) | **failed** (one uncited trial) |
 
-What the misses were: on the duplicate-rows fault and the bad-commit fault the agent named the right file and
-its draft fix went green, but it filed them under the wrong category ("logic bug"). The category definitions were
-in code comments the models never saw. Showing them, with a fixed order for ties, also exposed a mistake in my
-own answer key: the 41-states fault is planted as a commit, which by those definitions is the same category as the
-bad-commit fault. Three incidents also spent more than the $0.05 cap, because the cap was checked against a
-reserve before each call rather than enforced on it; each call's `max_tokens` now comes from what is left of the
-cap. The second run, with those changes, is not in yet.
+Between the runs: the category definitions, which had lived only in code comments, went into the prompts with a
+fixed order for ties, and my answer key for the 41-states fault was corrected (it is planted as a commit, the same
+kind of fault as the bad-commit one). The bad-commit fault went from 0 of 3 to 3 of 3. The duplicate-rows fault is
+still missed: the agent names the right file and its fix goes green, but calls it a logic bug.
+
+The open problem is cost. A diagnosis takes about 12K input tokens and up to 2.5K output tokens on the stronger
+model, so the worst case of an incident sits just above the $0.05 cap. In run 2 one diagnosis was cut off by the
+cap's token limit and ended as an honest escalation with no cited diagnosis, which is what failed the gate, and four
+incidents still spent up to $0.056. Either the cap moves or the diagnosis prompt gets smaller; that is the next
+change, and it needs a third run to measure.
 
 Cost design: the cheap model does five of the six model calls per incident for about $0.004; the diagnosis is
 the rest. The weekly drill is one incident. Target under $1 a month outside eval runs, with an alarm that fails
