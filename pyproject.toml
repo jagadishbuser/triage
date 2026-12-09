@@ -1,0 +1,46 @@
+[project]
+name = "triage"
+version = "0.1.0"
+description = "An agent that diagnoses failed Grainflow pipeline runs, with evidence, and fixes only what is safe to fix."
+authors = [{ name = "Jagadish Butukuri", email = "66522819+jagadishbuser@users.noreply.github.com" }]
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "anthropic>=2.3,<3",
+    "mcp>=2.3,<3",
+    "langgraph>=1.0",
+    "langsmith>=0.4",
+    "httpx>=0.27",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    "pyyaml>=6.0",
+    "typer>=0.12",
+    "duckdb>=1.2",
+    "dbt-core>=1.10,<1.12",
+    "dbt-duckdb>=1.9",
+]
+
+[project.scripts]
+triage = "triage.cli:app"
+
+[dependency-groups]
+dev = ["pytest>=8.3", "ruff>=0.8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/triage"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["typer.Option", "typer.Argument"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

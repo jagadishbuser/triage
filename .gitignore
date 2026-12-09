@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.ruff_cache/
+.pytest_cache/
+.env
+.triage/
+evals/results/evals-*.json
+transform/target/
+transform/logs/
+sandbox/grainflow/transform/target/
+sandbox/grainflow/transform/logs/
+sandbox/grainflow/transform/dbt_packages/
+.vercel/
