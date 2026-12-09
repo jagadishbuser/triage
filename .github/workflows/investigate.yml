@@ -1,0 +1,45 @@
+name: investigate
+
+# Reusable: Grainflow calls this when one of its workflows fails (see
+# docs/grainflow-integration.md). It runs with the caller's GITHUB_TOKEN, so
+# every write lands in the caller's repo and needs the permissions the caller
+# grants: issues, a draft pull request on a new triage/<run-id> branch, and at
+# most one re-run of failed jobs.
+on:
+  workflow_call:
+    inputs:
+      run_id:
+        type: string
+        required: true
+      ref:
+        description: "Triage version to run"
+        type: string
+        default: "main"
+    secrets:
+      ANTHROPIC_API_KEY:
+        required: true
+      LANGSMITH_API_KEY:
+        required: false
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      GITHUB_TOKEN: ${{ github.token }}
+      TRIAGE_GITHUB_REPO: ${{ github.repository }}
+      LANGSMITH_API_KEY: ${{ secrets.LANGSMITH_API_KEY }}
+      LANGSMITH_TRACING: ${{ secrets.LANGSMITH_API_KEY != '' }}
+      LANGSMITH_PROJECT: triage
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: jagadishbuser/triage
+          ref: ${{ inputs.ref }}
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --frozen
+      - name: Diagnose run ${{ inputs.run_id }}
+        run: uv run triage investigate --run-id "${{ inputs.run_id }}"

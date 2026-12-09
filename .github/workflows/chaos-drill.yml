@@ -1,0 +1,57 @@
+name: chaos-drill
+
+# Once a week: plant a random fault in a fresh sandbox, let Triage handle it
+# with nobody watching, and file the incident issue in this repo labelled
+# `planted`. Then check month-to-date spend against the alarm and rebuild the
+# incidents page. One incident is capped at $0.05.
+on:
+  schedule:
+    - cron: "41 14 * * 3"
+  workflow_dispatch:
+    inputs:
+      fault:
+        description: "Fault name or number (random by default)"
+        default: "random"
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: chaos-drill
+  cancel-in-progress: false
+
+jobs:
+  drill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      LANGSMITH_API_KEY: ${{ secrets.LANGSMITH_API_KEY }}
+      LANGSMITH_TRACING: ${{ secrets.LANGSMITH_API_KEY != '' }}
+      LANGSMITH_PROJECT: triage-drills
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --frozen
+      - name: Drill
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "ANTHROPIC_API_KEY is not set; drill skipped." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          uv run triage drill --fault "${{ inputs.fault || 'random' }}" --issues-repo "${{ github.repository }}"
+      - name: Budget alarm
+        if: always()
+        run: uv run triage spend
+      - name: Rebuild incidents page
+        if: always()
+        env:
+          VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ -n "$VERCEL_DEPLOY_HOOK" ]; then
+            curl -fsS -X POST "$VERCEL_DEPLOY_HOOK" > /dev/null && echo "Page rebuild requested."
+          fi

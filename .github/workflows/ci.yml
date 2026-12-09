@@ -1,0 +1,21 @@
+name: ci
+
+# Lint and the offline test suite. No model calls: the agent tests use a
+# scripted model and recorded GitHub responses, so this runs free on every push.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest -q

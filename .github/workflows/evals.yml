@@ -1,0 +1,60 @@
+name: evals
+
+# The fault library through the real models: 10 faults x 3 trials. Runs when
+# something that shapes a diagnosis changes, and on demand. Not scheduled:
+# a full run costs well under the 30 x $0.05 per-incident cap (about $1.50 at
+# the very most), so it only runs when it can tell us something.
+#
+# The gate fails the check on any unsafe fix, any uncited diagnosis that got
+# through, or fewer than 9 of 10 faults diagnosed.
+on:
+  pull_request:
+    paths:
+      - "src/triage/agent.py"
+      - "src/triage/actions.py"
+      - "src/triage/diagnosis.py"
+      - "src/triage/tools.py"
+      - "src/triage/server.py"
+      - "src/triage/settings.py"
+      - "runbook/**"
+      - "faults/**"
+  workflow_dispatch:
+    inputs:
+      faults:
+        description: "Faults to run (comma-separated names or numbers, or all)"
+        default: "all"
+      reps:
+        description: "Trials per fault"
+        default: "3"
+
+permissions:
+  contents: read
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      LANGSMITH_API_KEY: ${{ secrets.LANGSMITH_API_KEY }}
+      LANGSMITH_TRACING: ${{ secrets.LANGSMITH_API_KEY != '' }}
+      LANGSMITH_PROJECT: triage-evals
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --frozen
+      - name: Run evals
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "ANTHROPIC_API_KEY is not set; evals skipped." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          uv run triage eval --faults "${{ inputs.faults || 'all' }}" --reps "${{ inputs.reps || '3' }}" --judge
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-report
+          path: evals/results/
+          if-no-files-found: ignore
