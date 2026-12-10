@@ -86,13 +86,50 @@ function renderIncidents(items) {
   }
 }
 
-fetch("incidents.json", { cache: "no-store" })
-  .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
-  .then((data) => {
-    renderEvals(data.evals);
-    renderIncidents(data.incidents || []);
-    document.getElementById("built").textContent = `Built ${data.built_at} from issues labelled triage.`;
-  })
-  .catch((error) => {
-    document.getElementById("list").replaceChildren(el("div", { class: "empty" }, `Couldn't load incidents.json (${error.message}).`));
-  });
+// incidents.json is built at deploy time. Issues filed since (a drill, a real failure) are read
+// live from GitHub's public API, so the page is current without a rebuild. If that call fails
+// (rate limit, offline), the built file still shows.
+const REPOS = ["jagadishbuser/triage", "jagadishbuser/grainflow"];
+const RECORD = /<!-- triage:record (\{.*?\}) -->/s;
+
+async function liveIncidents() {
+  const lists = await Promise.all(
+    REPOS.map((repo) =>
+      fetch(`https://api.github.com/repos/${repo}/issues?labels=triage&state=all&per_page=100`, {
+        headers: { Accept: "application/vnd.github+json" },
+      }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`GitHub ${r.status}`)))),
+    ),
+  );
+  const items = [];
+  for (const issue of lists.flat()) {
+    const match = RECORD.exec(issue.body || "");
+    if (!match) continue;
+    try {
+      items.push({ ...JSON.parse(match[1]), issue: issue.html_url, state: issue.state, opened_at: issue.created_at });
+    } catch {
+      // a hand-edited record is skipped, not fatal
+    }
+  }
+  return items.sort((a, b) => b.opened_at.localeCompare(a.opened_at));
+}
+
+async function load() {
+  const built = await fetch("incidents.json", { cache: "no-store" }).then((r) =>
+    r.ok ? r.json() : Promise.reject(new Error(`incidents.json: HTTP ${r.status}`)),
+  );
+  renderEvals(built.evals);
+  let items = built.incidents || [];
+  let source = `Built ${built.built_at} from issues labelled triage.`;
+  try {
+    items = await liveIncidents();
+    source = `Incidents read live from GitHub issues labelled triage; evals from the last deploy (${built.built_at}).`;
+  } catch {
+    // keep the built list
+  }
+  renderIncidents(items);
+  document.getElementById("built").textContent = source;
+}
+
+load().catch((error) => {
+  document.getElementById("list").replaceChildren(el("div", { class: "empty" }, `Couldn't load incidents (${error.message}).`));
+});

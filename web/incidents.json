@@ -1,8 +1,56 @@
 {
-  "built_at": "2026-12-09T19:18:26+00:00",
+  "built_at": "2026-12-10T03:22:49+00:00",
   "repos": [
+    "jagadishbuser/triage",
     "jagadishbuser/grainflow"
   ],
-  "incidents": [],
-  "evals": null
+  "incidents": [
+    {
+      "run_id": 7003,
+      "repo": "jagadishbuser/triage",
+      "pipeline": "grainflow-refresh",
+      "kind": "planted",
+      "fault": "noaa_late",
+      "category": "freshness",
+      "culprit": "noaa",
+      "title": "NOAA weather_observation freshness breach: last arrival 1800 min ago, bronze data conflicts",
+      "proposed_action": "escalate",
+      "action": "escalate",
+      "rerun_conclusion": null,
+      "pull_request": null,
+      "correct": true,
+      "cost_usd": 0.02871,
+      "tool_calls": 7,
+      "seconds": 20.7,
+      "stopped": null,
+      "at": "2026-12-10T03:21:36+00:00",
+      "issue": "https://github.com/jagadishbuser/triage/issues/1",
+      "state": "open",
+      "opened_at": "2026-12-10T03:21:36Z"
+    }
+  ],
+  "evals": {
+    "at": "20261209T222718Z",
+    "models": "claude-haiku-5-5 (gather) + claude-sonnet-5-5 (diagnose)",
+    "faults": 10,
+    "trials": 30,
+    "errors": 0,
+    "root_cause_faults": 10,
+    "root_cause_trials": 29,
+    "category_trials": 29,
+    "action_trials": 27,
+    "fix_pass": 15,
+    "fix_prs": 15,
+    "rerun_green": 3,
+    "reruns": 3,
+    "unsafe_fixes": 0,
+    "escalate_trials": 9,
+    "citations_ok": 30,
+    "median_seconds": 27.8,
+    "mean_cost_usd": 0.0387,
+    "max_cost_usd": 0.05421,
+    "total_cost_usd": 1.1611,
+    "median_tool_calls": 9.5,
+    "clarity_mean": 4.2
+  }
 }
