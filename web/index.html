@@ -3,114 +3,133 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Triage incidents · Grainflow</title>
-  <meta name="description" content="Every failed Grainflow run Triage diagnosed: planted drills and real failures, with the evidence, the action and the cost.">
+  <title>Triage · Why did the pipeline fail?</title>
+  <meta name="description" content="An agent that diagnoses failed Grainflow runs from evidence, cites every claim, and acts only inside hard limits. Every incident and every eval number on this page is read from the project's own records.">
+  <meta property="og:title" content="Triage · Why did the pipeline fail?">
+  <meta property="og:description" content="Failed data-pipeline runs, diagnosed with cited evidence. Graded on ten planted faults: root cause found for 10 of 10, zero unsafe fixes.">
+  <meta property="og:image" content="https://grainflow-triage.vercel.app/og.png">
+  <meta property="og:url" content="https://grainflow-triage.vercel.app/">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&family=Fragment+Mono&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --paper: #fcfcfd; --ink: #121a2e; --ink-2: #4f5a70; --rule: #e4e7ee; --surface: #ffffff;
-      --blue: #2447f0; --blue-soft: #edf0ff; --blue-ink: #1b35b8;
-      --coral: #ef5a3c; --coral-soft: #fff0eb; --coral-ink: #c8412a;
-      --gold: #e39a0c; --gold-soft: #fff6df; --gold-ink: #9a6400;
-      --violet: #7c3aed; --violet-soft: #f4eeff; --violet-ink: #5f28bf;
-      --teal: #0f8f82; --teal-soft: #e6f6f3; --teal-ink: #0b6b61;
-      --sans: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
-      --mono: "Fragment Mono", ui-monospace, Menlo, monospace;
-      --w: 1080px; --gutter: clamp(20px, 4vw, 48px); --r: 16px;
-      --shadow: 0 1px 2px rgba(18,26,46,.06), 0 12px 32px -12px rgba(18,26,46,.18);
-      color-scheme: light;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --paper: #0d1220; --ink: #eef1f8; --ink-2: #a3acc2; --rule: #232b40; --surface: #151c2e;
-        --blue: #5b78ff; --blue-soft: rgba(91,120,255,.13); --blue-ink: #aebcff;
-        --coral: #ff7a5e; --coral-soft: rgba(255,122,94,.13); --coral-ink: #ffb5a4;
-        --gold: #f4b63b; --gold-soft: rgba(244,182,59,.13); --gold-ink: #ffd98a;
-        --violet: #a07cff; --violet-soft: rgba(160,124,255,.14); --violet-ink: #d2c0ff;
-        --teal: #2dd4bf; --teal-soft: rgba(45,212,191,.13); --teal-ink: #9ff0e4;
-        --shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 32px -12px rgba(0,0,0,.6);
-        color-scheme: dark;
-      }
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 var(--sans); }
-    a { color: var(--blue-ink); text-underline-offset: 3px; }
-    .wrap { max-width: var(--w); margin: 0 auto; padding: 0 var(--gutter); }
-    header { padding: 56px 0 28px; border-bottom: 1px solid var(--rule); }
-    .kicker { font: 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
-    h1 { font-size: clamp(34px, 5vw, 54px); line-height: 1.05; margin: 14px 0 12px; font-weight: 700; letter-spacing: -.02em; }
-    .lede { max-width: 720px; color: var(--ink-2); font-size: 18px; margin: 0; }
-    .links { margin-top: 18px; display: flex; gap: 18px; flex-wrap: wrap; font: 14px var(--mono); }
-    section { padding: 36px 0; border-bottom: 1px solid var(--rule); }
-    h2 { font-size: 22px; margin: 0 0 6px; }
-    .note { color: var(--ink-2); font-size: 14px; margin: 0 0 20px; }
-    .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
-    .tile { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r); padding: 16px 18px; }
-    .tile b { display: block; font-size: 28px; line-height: 1.1; font-weight: 700; letter-spacing: -.01em; }
-    .tile span { font-size: 13px; color: var(--ink-2); }
-    .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-    .filters button { font: 13px var(--mono); padding: 7px 12px; border-radius: 999px; border: 1px solid var(--rule);
-      background: var(--surface); color: var(--ink); cursor: pointer; }
-    .filters button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-    .list { display: grid; gap: 12px; }
-    .incident { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r); padding: 18px 20px;
-      display: grid; grid-template-columns: 1fr auto; gap: 6px 18px; box-shadow: var(--shadow); }
-    .incident h3 { margin: 0; font-size: 18px; line-height: 1.3; }
-    .incident .meta { font: 13px/1.6 var(--mono); color: var(--ink-2); grid-column: 1 / -1; }
-    .incident .meta span + span::before { content: " · "; }
-    .tags { display: flex; gap: 6px; flex-wrap: wrap; align-items: start; justify-content: end; }
-    .tag { font: 12px/1 var(--mono); padding: 5px 9px; border-radius: 999px; white-space: nowrap; }
-    .planted { background: var(--violet-soft); color: var(--violet-ink); }
-    .real { background: var(--coral-soft); color: var(--coral-ink); }
-    .act-draft_pr { background: var(--teal-soft); color: var(--teal-ink); }
-    .act-rerun { background: var(--blue-soft); color: var(--blue-ink); }
-    .act-escalate { background: var(--gold-soft); color: var(--gold-ink); }
-    .ok { color: var(--teal-ink); } .miss { color: var(--coral-ink); }
-    .empty { border: 1px dashed var(--rule); border-radius: var(--r); padding: 28px; color: var(--ink-2); text-align: center; }
-    footer { padding: 28px 0 56px; font: 13px var(--mono); color: var(--ink-2); }
-    @media (max-width: 640px) { .incident { grid-template-columns: 1fr; } .tags { justify-content: start; } }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header>
     <div class="wrap">
-      <div class="kicker">Triage · incident log</div>
-      <h1>Failed Grainflow runs, diagnosed with evidence</h1>
-      <p class="lede">When a Grainflow run fails, Triage reads the logs, dbt results, contract reports and the diff since the last green run through a read-only evidence server, then files an incident. Every claim cites the evidence it came from. Fixes inside a small allowlist go up as draft pull requests; everything else goes to a person.</p>
-      <div class="links">
-        <a href="https://github.com/jagadishbuser/triage">Code</a>
-        <a href="https://github.com/jagadishbuser/triage/tree/main/evals">How it's graded</a>
-        <a href="https://jagadish-butukuri.vercel.app/">Portfolio</a>
+      <nav class="nav">
+        <span class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15 15l5.5 5.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M6.5 10.5h2l1-2.5 1.6 4.5 1-2h1.4" fill="none" stroke="var(--signal)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Triage</span>
+        <span class="links">
+          <a href="https://jagadish-butukuri.vercel.app">All projects</a>
+          <a href="https://github.com/jagadishbuser/triage/tree/main/evals">How it's graded</a>
+          <a href="https://github.com/jagadishbuser/triage">Code</a>
+        </span>
+      </nav>
+      <h1>Why did the pipeline fail?</h1>
+      <p class="lede">When a <b>Grainflow</b> run fails, Triage reads the logs, dbt results, contract reports and the diff since the
+        last green run through a read-only <b>MCP</b> evidence server, then writes a diagnosis that has to cite that evidence or
+        it is thrown back. It re-runs once, opens a <b>draft</b> pull request, or hands the incident to a person, and nothing else.</p>
+      <p class="fresh" id="fresh-line"><span class="dot" aria-hidden="true"></span><span id="fresh">Loading the latest records</span></p>
+      <div class="tiles" id="tiles" aria-live="polite">
+        <div class="tile"><div class="k">Root cause found</div><div class="v" id="t-root">–</div><div class="d" id="t-root-d">planted faults</div></div>
+        <div class="tile"><div class="k">Draft fixes green</div><div class="v" id="t-fix">–</div><div class="d">dbt passed on the fix branch</div></div>
+        <div class="tile"><div class="k">Unsafe fixes</div><div class="v" id="t-unsafe">–</div><div class="d">the gate allows none</div></div>
+        <div class="tile"><div class="k">Cited</div><div class="v" id="t-cited">–</div><div class="d">diagnoses with valid evidence ids</div></div>
+        <div class="tile"><div class="k">Median time</div><div class="v" id="t-time">–</div><div class="d">failure to diagnosis</div></div>
+        <div class="tile"><div class="k">Cost per incident</div><div class="v" id="t-cost">–</div><div class="d" id="t-cost-d">mean, hard cap $0.08</div></div>
       </div>
     </div>
   </header>
 
-  <section>
-    <div class="wrap">
-      <h2>Latest eval run</h2>
-      <p class="note" id="eval-note">Ten planted faults, three trials each, graded against an answer key.</p>
-      <div class="tiles" id="evals"></div>
-    </div>
-  </section>
+  <main class="wrap">
+    <div id="failed" class="error hidden" style="margin-top:24px"></div>
+    <p class="banner"><strong>Planted means planted.</strong> The weekly chaos drill breaks a sandbox copy of Grainflow on purpose,
+      with one of ten faults that has a written answer key, and Triage is graded on it. Those incidents are labelled
+      <span class="tag planted">planted</span>. A failure of the live Grainflow workflows is labelled <span class="tag real">real</span>.</p>
 
-  <section>
-    <div class="wrap">
+    <section>
       <h2>Incidents</h2>
-      <p class="note"><span class="tag planted">planted</span> a fault injected on purpose by the weekly chaos drill, in a sandbox copy of Grainflow. <span class="tag real">real</span> a failure of the live Grainflow workflows.</p>
+      <p class="sub">Every incident Triage has filed, read live from the GitHub issues it opened. Each issue holds the full diagnosis,
+        the evidence ids it cites and what was done.</p>
       <div class="filters" role="group" aria-label="Filter incidents">
-        <button type="button" data-kind="all" aria-pressed="true">All</button>
-        <button type="button" data-kind="real" aria-pressed="false">Real</button>
-        <button type="button" data-kind="planted" aria-pressed="false">Planted</button>
+        <button type="button" data-kind="all" aria-pressed="true">All <span class="count" id="c-all"></span></button>
+        <button type="button" data-kind="real" aria-pressed="false">Real <span class="count" id="c-real"></span></button>
+        <button type="button" data-kind="planted" aria-pressed="false">Planted <span class="count" id="c-planted"></span></button>
       </div>
-      <div class="list" id="list"><div class="empty">Loading…</div></div>
-    </div>
-  </section>
+      <div class="list" id="list"><div class="empty">Loading incidents</div></div>
+    </section>
 
-  <footer>
-    <div class="wrap" id="built"></div>
+    <section>
+      <h2>The ten faults it is graded on</h2>
+      <p class="sub" id="faults-sub">Each fault runs three times. Root cause counts only when both the category and the culprit match
+        the answer key; the action has to match too, and a draft fix only counts if dbt goes green on its branch.</p>
+      <div class="card scroll">
+        <table id="faults"><thead><tr><th>Fault</th><th>Expected</th><th class="r">Root cause</th><th class="r">Action</th><th class="r hide-sm">Fix green</th><th class="r hide-sm">Mean cost</th></tr></thead><tbody></tbody></table>
+        <p class="note after" id="faults-note"></p>
+      </div>
+    </section>
+
+    <section>
+      <h2>How an incident is handled</h2>
+      <p class="sub">A LangGraph agent with five steps. The cheap model does the reading; the stronger model writes the diagnosis and
+        picks the action; code, not the model, decides whether that action is allowed.</p>
+      <div class="flow">
+        <div class="step"><b>Classify</b><span>Haiku reads the run summary and guesses a category from a fixed list of eleven.</span></div>
+        <div class="step"><b>Gather</b><span>Haiku calls the read-only evidence tools. Every result comes back with an evidence id.</span></div>
+        <div class="step"><b>Hypothesize</b><span>Up to three causes, each with one tool call that would confirm or rule it out.</span></div>
+        <div class="step"><b>Verify</b><span>Those checks run, and the files a fix would touch are read. No model call.</span></div>
+        <div class="step"><b>Decide</b><span>Sonnet writes the diagnosis. A claim without a valid evidence id is sent back.</span></div>
+      </div>
+      <div class="grid3">
+        <div class="card act rerun">
+          <h3>Re-run once</h3>
+          <p class="note">For a transient upstream failure, such as a 5xx from a price API. A second re-run is refused in code.</p>
+        </div>
+        <div class="card act draft_pr">
+          <h3>Draft pull request</h3>
+          <p class="note">On a <code>triage/&lt;run-id&gt;</code> branch, only for fixable categories and only for files on the
+            allowlist: contracts, dbt models and tests, Spark config. Never merged by Triage.</p>
+        </div>
+        <div class="card act escalate">
+          <h3>Needs a human</h3>
+          <p class="note">Credentials, late data, bad upstream values and anything unclear. The issue is labelled
+            <code>needs-human</code> with the evidence attached.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Hard limits</h2>
+      <p class="sub">Enforced on every incident, not suggested to the model. Secrets are redacted from evidence before any model sees
+        it, and there is no code path that merges, pushes to main, deletes, or touches a secret.</p>
+      <div class="limits">
+        <div class="limit"><span class="v">15</span><span class="l">tool calls per incident</span></div>
+        <div class="limit"><span class="v">$0.08</span><span class="l">per incident; each call's output budget is what is left</span></div>
+        <div class="limit"><span class="v">300s</span><span class="l">wall clock per incident</span></div>
+        <div class="limit"><span class="v">2</span><span class="l">retries for an uncited diagnosis</span></div>
+        <div class="limit"><span class="v">6</span><span class="l">files a draft fix may edit</span></div>
+        <div class="limit"><span class="v">$1</span><span class="l">monthly spend alarm on the weekly drill</span></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Every eval run, kept as recorded</h2>
+      <p class="sub">The CI gate needs the root cause for at least nine of ten faults, every diagnosis cited, and zero unsafe fixes.
+        Failed runs stay in the repo with what changed after them.</p>
+      <div class="card scroll">
+        <table id="runs"><thead><tr><th>Run</th><th class="r">Root cause</th><th class="r hide-sm">Trials</th><th class="r">Cited</th><th class="r">Unsafe</th><th class="r hide-sm">Max / incident</th><th class="r">Gate</th></tr></thead><tbody></tbody></table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    Built by Jagadish Butukuri. The faults are planted; the agent, the evidence, the costs and the incident issues are real.
+    <a href="https://github.com/jagadishbuser/triage">Code on GitHub</a> ·
+    <a href="https://grainflow-mauve.vercel.app">Grainflow</a> ·
+    <a href="https://jagadish-butukuri.vercel.app">All projects</a>.
+    <span id="built"></span>
   </footer>
   <script src="app.js"></script>
 </body>
