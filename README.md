@@ -5,7 +5,7 @@ evidence through a read-only MCP server, writes a diagnosis in which every claim
 and then does one of three things: re-runs a transient failure once, opens a **draft** pull request for a fix
 inside a small allowlist, or files an incident for a person.
 
-Incidents page: deployed from `web/` on Vercel. Eval method and fault library: [`evals/`](evals/README.md).
+Incidents page: [grainflow-triage.vercel.app](https://grainflow-triage.vercel.app). Eval method and fault library: [`evals/`](evals/README.md).
 
 ## Situation
 
